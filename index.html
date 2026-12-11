@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Explore how home values, incomes, and mortgage rates shape the cost of buying a home.">
+    <title>Priced Out; The American home, in perspective</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="vendor/d3.min.js"></script>
+    <script defer src="vendor/topojson-client.min.js"></script>
+    <script defer src="js/script.js"></script>
+</head>
+
+<body>
+    <header class="hero">
+        <nav><a class="brand" href="#">PRICED OUT<span> / AN INTERACTIVE EXPLORATION</span></a><a href="#sources">Data &
+                methodology</a></nav>
+        <div class="hero-body">
+            <p class="eyebrow">THE ECONOMICS OF COMING HOME</p>
+            <h1>A home of your own.<br><em>At what price?</em></h1>
+            <p class="deck">A home’s price is only the beginning. Explore how incomes, borrowing costs, and location
+                change what it takes to buy one.</p><a class="explore" href="#story">Explore the numbers</a>
+        </div>
+        <div class="hero-stats" id="hero-stats">
+            <p>Loading the housing story…</p>
+        </div>
+    </header>
+    <main id="story">
+        <div id="error" role="alert" hidden></div>
+        <div class="timebar">
+            <div><span class="eyebrow">YOUR YEAR IN FOCUS</span><strong id="year-label">—</strong></div><label
+                class="year-control">Explore the timeline<input id="year" type="range" min="2001" max="2025"
+                    value="2025" disabled><span class="range-ends"><span id="first-year"></span><span
+                        id="last-year"></span></span></label>
+            <div class="presets" id="presets"></div>
+        </div>
+        <section>
+            <div class="section-intro">
+                <p class="eyebrow">THE GROWING DISTANCE</p>
+                <h2>Did income keep up?</h2>
+                <p>Start both lines at 100 and compare their growth. The distance between them shows how home values
+                    changed relative to household income, not just how many dollars they added.</p>
+            </div>
+            <div class="chart-card">
+                <div class="chart-top">
+                    <h3>Home values & household income</h3>
+                    <div class="legend"><span class="coral">Home value</span><span class="teal">Household income</span>
+                    </div>
+                </div>
+                <p class="chart-note" id="growth-caption"></p>
+                <div id="growth-chart" class="chart"></div>
+                <p class="insight" id="growth-insight"></p>
+            </div>
+        </section>
+        <section>
+            <div class="section-intro">
+                <p class="eyebrow">THE COST OF BORROWING</p>
+                <h2>Same home. Different payment.</h2>
+                <p>A lower interest rate can stretch a budget. A higher one can shrink it, even when the home’s price
+                    stays the same. Compare historical borrowing costs with a fixed-rate scenario.</p>
+            </div>
+            <div class="chart-card">
+                <div class="chart-top">
+                    <h3>A typical U.S. home, financed over 30 years</h3><label class="inline-control">Comparison rate
+                        <select id="comparison-rate">
+                            <option value="3">3%</option>
+                            <option value="5">5%</option>
+                            <option value="7">7%</option>
+                        </select></label>
+                </div>
+                <div class="legend"><span class="coral">Historical rate</span><span class="teal dashed">Fixed-rate
+                        scenario</span></div>
+                <div id="payment-chart" class="chart"></div>
+                <p class="insight" id="payment-insight"></p>
+                <p class="chart-note">20% down. Monthly principal and interest only. Each year uses its own home value;
+                    the scenario replaces only the mortgage rate.</p>
+            </div>
+        </section>
+        <section class="explorer-section" id="explorer">
+            <div class="section-intro">
+                <p class="eyebrow">YOUR BUDGET. YOUR LOCATION.</p>
+                <h2>Where does your budget take you?</h2>
+                <p>Set a household income and explore the map. Every state uses the same personal budget, so the colors
+                    isolate differences in home values.</p>
+            </div>
+            <div class="budget-controls"><label>Annual household income <output id="income-output"></output><input
+                        id="income" type="range" min="20000" max="250000" step="1000" value="85000"></label><label>Down
+                    payment <output id="down-output"></output><input id="down" type="range" min="0" max="80" step="1"
+                        value="20"></label><label>Mortgage interest rate <output id="rate-output"></output><input
+                        id="rate" type="range" min="0" max="15" step="0.1" value="6.5"></label><button
+                    id="historical-rate" type="button">Use selected year’s rate</button></div>
+            <div class="map-layout">
+                <div class="chart-card map-card">
+                    <div class="chart-top">
+                        <h3>How much of your income goes to the mortgage?</h3>
+                    </div>
+                    <p class="chart-note">Monthly principal & interest ÷ gross monthly household income</p>
+                    <div id="map-chart"></div>
+                    <div class="map-legend"><span>0%</span>
+                        <div></div><span>60%+</span><span class="no-data-key">Gray: no data</span>
+                    </div>
+                    <p class="chart-note">Click a state or choose a location below. Alaska and Hawaii appear as insets.
+                        D.C. is available in the selector.</p>
+                </div>
+                <aside class="result-card"><label for="location">EXPLORE A LOCATION</label><select id="location"
+                        disabled></select>
+                    <p class="result-year" id="result-year"></p>
+                    <p class="result-title">Typical home value</p><strong id="home-value">—</strong>
+                    <div id="budget-chart"></div>
+                    <div class="result-stats">
+                        <div><span>Monthly payment</span><b id="monthly">—</b></div>
+                        <div><span>Share of gross income</span><b id="burden">—</b></div>
+                        <div><span>Cash for down payment</span><b id="cash">—</b></div>
+                        <div><span>Home price at 30% of income</span><b id="affordable">—</b></div>
+                    </div>
+                    <p id="budget-insight" class="budget-insight" aria-live="polite"></p>
+                </aside>
+            </div>
+            <p class="assumption">A simplified exploration, not a loan qualification estimate. The 30% payment budget is
+                an illustrative setting. Taxes, insurance, HOA fees, maintenance, closing costs, other debts, and
+                mortgage insurance are excluded. A smaller down payment may add costs this model does not capture.</p>
+        </section>
+        <section>
+            <div class="section-intro">
+                <p class="eyebrow">A DIFFERENT MOMENT TO BUY</p>
+                <h2>Put the years side by side.</h2>
+                <p>Compare national buying conditions across years. These are historical snapshots, not measures of any
+                    generation’s personal experience.</p>
+            </div>
+            <div class="comparison-grid" id="year-comparison"></div>
+            <p class="chart-note">Each snapshot uses that year’s national household income, home value, and average
+                mortgage rate, with 20% down and a 30-year loan. These assumptions are independent of your simulator
+                settings.</p>
+        </section>
+        <section id="sources" class="sources">
+            <div>
+                <p class="eyebrow">BEHIND THE NUMBERS</p>
+                <h2>Real data.<br>Visible assumptions.</h2>
+                <p>Built with D3.js for CMSC471, Assignment 3.</p>
+            </div>
+            <div>
+                <details open>
+                    <summary>Sources & acknowledgments</summary>
+                    <ul>
+                        <li><a href="https://www.zillow.com/research/data/">Zillow Research — Zillow Home Value
+                                Index</a>: typical mid-tier single-family and condo values, smoothed and seasonally
+                            adjusted; U.S., metro, and state files.</li>
+                        <li><a href="https://fred.stlouisfed.org/series/MEHOINUSA646N">U.S. Census Bureau via FRED —
+                                median household income</a>: annual, current dollars. Household income is not individual
+                            wages.</li>
+                        <li><a href="https://fred.stlouisfed.org/series/MORTGAGE30US">Freddie Mac via FRED — 30-year
+                                fixed mortgage rates</a>: weekly national averages.</li>
+                        <li><a href="https://github.com/topojson/us-atlas">U.S. Atlas</a>: Census-derived state
+                            boundaries. Charts use <a href="https://d3js.org/">D3</a> and TopoJSON Client. Interaction
+                            patterns build on course work in linked views, filtering, and tooltips.</li>
+                    </ul>
+                </details>
+                <details>
+                    <summary>How the data and calculations work</summary>
+                    <p id="coverage"></p>
+                    <p>Monthly home values are averaged within each calendar year. A year requires 12 valid monthly
+                        values; incomplete years and missing locations are not filled in. Weekly mortgage observations
+                        are averaged by year. All historical views use the shared years with national home values,
+                        income, and rates.</p>
+                    <p>Dollar amounts are nominal (not inflation-adjusted). Growth lines divide each series by its own
+                        starting value. The national figures are supplied national series, not averages of the state or
+                        metro rows. State income data are not included; the map uses your entered income everywhere.</p>
+                    <p>For loan principal L, monthly rate r, and 360 payments, monthly principal and interest equals L ×
+                        r / (1 − (1 + r)<sup>−360</sup>). At zero interest it equals L / 360. The affordable-price
+                        estimate reverses this calculation at a payment of 30% of gross monthly income, using your
+                        down-payment percentage.</p>
+                </details>
+            </div>
+        </section>
+    </main>
+    <footer><a class="brand" href="#">PRICED OUT</a><span>An exploration of the distance between earning and
+            owning.</span></footer>
+    <div id="tooltip" role="tooltip" hidden></div>
+</body>
+
+</html>
